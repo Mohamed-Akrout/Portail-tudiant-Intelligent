@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portail Étudiant Intelligent</title>
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="brand-text">
+          <div class="brand-title">Portail Étudiant Intelligent</div>
+          <div class="brand-sub">Backend: FastAPI · Frontend: JavaScript pur</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <button class="navlink" data-route="dashboard">Dashboard</button>
+        <button class="navlink" data-route="chat">Chat IA</button>
+        <button class="navlink" data-route="calendar">Calendrier</button>
+        <button class="navlink" data-route="profile">Mon compte</button>
+        <button class="navlink navlink-danger" data-action="logout" style="display:none">Déconnexion</button>
+      </nav>
+    </header>
+
+    <main class="content">
+      <!-- ROUTES -->
+      <section class="page" data-page="auth" aria-label="Authentification">
+        <div class="grid">
+          <div class="card hero-card">
+            <h1 class="h1">Connecte-toi</h1>
+            <p class="muted">Accès sécurisé aux cours, documents, chat IA et calendrier.</p>
+
+            <div class="form-row">
+              <button class="toggle" data-toggle="login" type="button">Connexion</button>
+              <button class="toggle" data-toggle="register" type="button">Inscription</button>
+            </div>
+
+            <form class="auth-form" data-form="login">
+              <label class="label" for="loginEmail">Email</label>
+              <input class="input" id="loginEmail" type="email" required autocomplete="username" placeholder="student@portail.edu" />
+
+              <label class="label" for="loginPassword">Mot de passe</label>
+              <input class="input" id="loginPassword" type="password" required autocomplete="current-password" placeholder="student123" />
+
+              <button class="btn btn-primary" type="submit">Se connecter</button>
+            </form>
+
+            <form class="auth-form" data-form="register" style="display:none">
+              <label class="label" for="regEmail">Email</label>
+              <input class="input" id="regEmail" type="email" required autocomplete="email" placeholder="prenom.nom@etu.com" />
+
+              <label class="label" for="regUsername">Nom d'utilisateur</label>
+              <input class="input" id="regUsername" type="text" required autocomplete="username" placeholder="prenom_nom" />
+
+              <label class="label" for="regFullName">Nom complet</label>
+              <input class="input" id="regFullName" type="text" required placeholder="Prénom Nom" />
+
+              <label class="label" for="regPassword">Mot de passe</label>
+              <input class="input" id="regPassword" type="password" required autocomplete="new-password" placeholder="••••••••" />
+
+              <div class="hint">Le rôle par défaut est Student (conforme au backend).</div>
+
+              <button class="btn btn-primary" type="submit">Créer le compte</button>
+            </form>
+
+            <div class="toast" data-toast style="display:none"></div>
+          </div>
+
+          <div class="card stat-card">
+            <h2 class="h2">API utilisée</h2>
+            <div class="pill">POST /auth/login</div>
+            <div class="pill">POST /auth/register</div>
+            <div class="pill">GET /courses</div>
+            <div class="pill">POST /enrollments</div>
+            <div class="pill">GET /enrollments/my</div>
+            <div class="pill">Chat IA: POST /ai/chat</div>
+            <div class="pill">Calendrier: /calendar</div>
+
+            <div class="divider"></div>
+
+            <h3 class="h3">Comptes seed (backend)</h3>
+            <ul class="list">
+              <li><b>Admin</b> admin@portail.edu / admin123</li>
+              <li><b>Teacher</b> teacher@portail.edu / teacher123</li>
+              <li><b>Student</b> student@portail.edu / student123</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="dashboard" hidden>
+        <div class="page-head">
+          <h1 class="h1">Dashboard</h1>
+          <div class="right">
+            <button class="btn" id="btnRefresh">Rafraîchir</button>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <div class="card-head">
+              <h2 class="h2">Mes cours</h2>
+              <div class="submuted muted" id="coursesCount"></div>
+            </div>
+            <div class="listbox" id="coursesList"></div>
+            <div id="coursesSkeleton" class="skeleton" hidden>
+              <div class="sk-line"></div>
+              <div class="sk-line"></div>
+              <div class="sk-line short"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="h2">Actions rapides</h2>
+            <div class="quick">
+              <button class="quickbtn" data-go="chat">Ouvrir le chat IA</button>
+              <button class="quickbtn" data-go="calendar">Voir mon calendrier</button>
+              <button class="quickbtn" data-go="profile">Gérer mon compte</button>
+            </div>
+            <div class="divider"></div>
+            <h3 class="h3">Indice</h3>
+            <p class="muted">Choisis un cours pour démarrer une session de chat IA.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="chat" hidden>
+        <div class="page-head">
+          <h1 class="h1">Chat IA</h1>
+          <div class="right">
+            <select class="input select" id="chatCourseSelect"></select>
+            <button class="btn btn-primary" id="btnNewSession">Nouvelle session</button>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <div class="card">
+            <h2 class="h2">Sessions</h2>
+            <div class="listbox" id="sessionsList"></div>
+          </div>
+
+          <div class="card chat-card" style="grid-column: span 2;">
+            <div class="chat-head">
+              <div>
+                <div class="chat-title" id="chatTitle">Sélectionne une session</div>
+                <div class="muted" id="chatMeta"></div>
+              </div>
+              <button class="btn" id="btnDeleteSession" disabled>Supprimer</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages"></div>
+
+            <form class="chat-input" id="chatForm">
+              <textarea class="input textarea" id="chatMessage" rows="2" placeholder="Écris ta question..." required></textarea>
+              <button class="btn btn-primary" type="submit">Envoyer</button>
+            </form>
+
+            <div class="skeleton" id="chatSkeleton" hidden>
+              <div class="sk-bubble"></div>
+              <div class="sk-bubble"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="calendar" hidden>
+        <div class="page-head">
+          <h1 class="h1">Calendrier</h1>
+          <div class="right">
+            <button class="btn btn-primary" id="btnAddEvent">Ajouter</button>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h2 class="h2">Événements</h2>
+            <div class="listbox" id="calendarList"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="h2">Créer / modifier</h2>
+            <form id="eventForm" class="form-stack">
+              <input type="hidden" id="eventId" />
+
+              <label class="label" for="eventTitle">Titre</label>
+              <input class="input" id="eventTitle" required />
+
+              <label class="label" for="eventType">Type</label>
+              <select class="input select" id="eventType" required>
+                <option value="exam">exam</option>
+                <option value="assignment">assignment</option>
+                <option value="lecture">lecture</option>
+                <option value="meeting">meeting</option>
+              </select>
+
+              <label class="label" for="eventStart">Début</label>
+              <input class="input" id="eventStart" type="datetime-local" required />
+
+              <label class="label" for="eventEnd">Fin (optionnel)</label>
+              <input class="input" id="eventEnd" type="datetime-local" />
+
+              <label class="label" for="eventCourseId">Cours (optionnel)</label>
+              <input class="input" id="eventCourseId" type="number" min="1" placeholder="ex: 1" />
+
+              <label class="label" for="eventDescription">Description (optionnel)</label>
+              <textarea class="input textarea" id="eventDescription" rows="3" placeholder="Détails..."></textarea>
+
+              <button class="btn btn-primary" type="submit">Enregistrer</button>
+              <button class="btn" type="button" id="btnCancelEvent">Annuler</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" data-page="profile" hidden>
+        <div class="page-head">
+          <h1 class="h1">Mon compte</h1>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h2 class="h2">Profil</h2>
+            <div class="kv" id="profileKv"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="h2">Mettre à jour</h2>
+            <form id="profileForm" class="form-stack">
+              <label class="label" for="pfFullName">Nom complet</label>
+              <input class="input" id="pfFullName" />
+
+              <label class="label" for="pfEmail">Email</label>
+              <input class="input" id="pfEmail" type="email" />
+
+              <label class="label" for="pfPassword">Nouveau mot de passe</label>
+              <input class="input" id="pfPassword" type="password" />
+
+              <button class="btn btn-primary" type="submit">Sauvegarder</button>
+            </form>
+
+            <div class="toast" data-toast2 style="display:none"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="muted">© Portail Étudiant Intelligent · Frontend: JavaScript pur</div>
+      <div class="muted" id="version">v1</div>
+    </footer>
+  </div>
+
+  <script src="./assets/app.js" type="module"></script>
+</body>
+</html>
+
